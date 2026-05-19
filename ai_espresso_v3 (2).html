@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Espresso — Your Daily Shot of AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crema: #EFE2C8;
+    --milk: #F7EFE0;
+    --latte: #D9BC91;
+    --caramel: #B17F46;
+    --crema-gold: #C9943D;
+    --espresso: #2B1810;
+    --espresso-soft: #5C3A2A;
+    --grounds: #8B6B4F;
+    --steam: #FBF7EE;
+    --line: #E0CFB0;
+    --burnt: #A0420C;
+    --hot: #D94A1A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: #2B1810;
+    color: var(--espresso);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 414px;
+    min-height: 100vh;
+    background: var(--crema);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(193,127,70,0.08), transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(201,148,61,0.06), transparent 50%);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(43,24,16,0.4);
+  }
+
+  .phone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 2px,
+        rgba(43,24,16,0.015) 2px,
+        rgba(43,24,16,0.015) 4px
+      );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .phone > * { position: relative; z-index: 2; }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-family: 'Inter';
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--espresso);
+  }
+  .status-bar .icons { display: flex; gap: 6px; font-size: 13px; }
+
+  /* Header */
+  header {
+    padding: 12px 24px 28px;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .logo { width: 52px; height: 52px; position: relative; flex-shrink: 0; }
+  .brand-text { flex: 1; }
+  .brand-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    color: var(--espresso);
+  }
+  .brand-name em { color: var(--burnt); font-style: italic; font-weight: 400; }
+  .brand-tag {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    color: var(--grounds);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ===== STREAK MODULE ===== */
+  .streak-card {
+    background: var(--espresso);
+    color: var(--crema);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(43,24,16,0.15);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .streak-card:active { transform: scale(0.98); }
+
+  .streak-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(217,74,26,0.25), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .streak-number {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    line-height: 0.85;
+    color: var(--crema-gold);
+    font-style: italic;
+    position: relative;
+    z-index: 2;
+  }
+  .streak-info { flex: 1; position: relative; z-index: 2; }
+  .streak-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--latte);
+    margin-bottom: 2px;
+  }
+  .streak-tagline {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--crema);
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+
+  .streak-week {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .bean {
+    width: 10px;
+    height: 13px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: rgba(217,188,145,0.2);
+    border: 1px solid rgba(217,188,145,0.3);
+    position: relative;
+    transform: rotate(-15deg);
+  }
+  .bean.filled {
+    background: var(--crema-gold);
+    border-color: var(--crema-gold);
+    box-shadow: 0 0 6px rgba(201,148,61,0.5);
+  }
+  .bean.today {
+    background: var(--hot);
+    border-color: var(--hot);
+    box-shadow: 0 0 10px rgba(217,74,26,0.6);
+    animation: pulse-bean 1.5s ease-in-out infinite;
+  }
+  .bean::after {
+    content: '';
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    width: 1px;
+    height: 50%;
+    background: rgba(43,24,16,0.3);
+    transform: translateX(-50%);
+  }
+  .bean.filled::after { background: rgba(43,24,16,0.6); }
+
+  @keyframes pulse-bean {
+    0%, 100% { transform: rotate(-15deg) scale(1); }
+    50% { transform: rotate(-15deg) scale(1.15); }
+  }
+
+  /* Date row */
+  .date-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .date-stamp {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--espresso-soft);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--burnt);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .live-dot::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--burnt);
+    animation: pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--burnt);
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .masthead {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 0.92;
+    letter-spacing: -2px;
+    color: var(--espresso);
+  }
+  .masthead em { font-style: italic; color: var(--burnt); font-weight: 400; }
+
+  .tagline {
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--espresso-soft);
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 92%;
+  }
+
+  .stats-row {
+    margin-top: 18px;
+    display: flex;
+    gap: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: var(--grounds);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .stats-row span { display: flex; align-items: center; gap: 5px; }
+  .stats-row span strong { color: var(--espresso); font-weight: 700; font-size: 11px; }
+
+  /* ===== PERSONALIZATION BANNER ===== */
+  .for-you-banner {
+    margin: 24px 16px 0;
+    background: linear-gradient(135deg, var(--milk), var(--crema));
+    border: 1px dashed var(--caramel);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .for-you-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--espresso);
+    color: var(--crema-gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .for-you-text { flex: 1; }
+  .for-you-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--burnt);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .for-you-body {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--espresso);
+    line-height: 1.3;
+  }
+  .for-you-body strong { font-weight: 600; font-style: normal; }
+
+  /* Section header */
+  .section-header {
+    padding: 28px 24px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .section-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    color: var(--espresso);
+  }
+  .section-count {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: var(--grounds);
+    letter-spacing: 1px;
+  }
+
+  /* Feed */
+  .feed { padding: 0 16px 40px; }
+
+  .card {
+    background: var(--milk);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 0 var(--line);
+  }
+  .card:active {
+    transform: scale(0.98);
+    box-shadow: 0 6px 18px rgba(43,24,16,0.12);
+  }
+
+  /* ===== LIMITED POUR card variant ===== */
+  .card.limited {
+    background: linear-gradient(135deg, #FFF4E6, var(--milk));
+    border: 2px solid var(--hot);
+    box-shadow: 0 4px 0 var(--burnt), 0 0 0 1px rgba(217,74,26,0.1);
+  }
+  .card.limited::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--hot),
+      var(--hot) 8px,
+      var(--burnt) 8px,
+      var(--burnt) 16px
+    );
+  }
+
+  .limited-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--hot);
+    color: var(--steam);
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(217,74,26,0.3);
+  }
+  .limited-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--steam);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .timer {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    color: var(--steam);
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 80px;
+    height: 80px;
+    border: 8px solid rgba(139,107,79,0.06);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-num {
+    font-family: 'Inter', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--burnt);
+    line-height: 1;
+    font-style: italic;
+    letter-spacing: -1px;
+  }
+  .card-tool {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 100px;
+    background: var(--espresso);
+    color: var(--crema);
+    border: 1px solid var(--espresso);
+  }
+  .card-tool.claude { background: #C2570D; border-color: #C2570D; }
+  .card-tool.chatgpt { background: #2E6E5C; border-color: #2E6E5C; }
+  .card-tool.copilot { background: #2D5F8A; border-color: #2D5F8A; }
+  .card-tool.general { background: var(--espresso); border-color: var(--espresso); }
+
+  /* "Picked for you" chip on personalized cards */
+  .picked-chip {
+    display: inline-block;
+    background: var(--crema-gold);
+    color: var(--espresso);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.25;
+    color: var(--espresso);
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .card-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--espresso-soft);
+    margin-bottom: 14px;
+  }
+  .card-prompt {
+    background: var(--crema);
+    border-left: 3px solid var(--crema-gold);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--espresso);
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .card-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: var(--grounds);
+    text-transform: lowercase;
+    letter-spacing: 0.5px;
+  }
+  .card-link .arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--espresso);
+    color: var(--crema);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .card:hover .arrow, .card:active .arrow {
+    transform: translateX(2px) rotate(-45deg);
+    background: var(--burnt);
+  }
+
+  /* Divider */
+  .divider {
+    margin: 28px 24px 0;
+    padding-top: 36px;
+    border-top: 2px solid var(--espresso);
+    position: relative;
+  }
+  .divider::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 70px;
+    height: 10px;
+    background: var(--burnt);
+  }
+  .divider::after {
+    content: '☕';
+    position: absolute;
+    top: -16px;
+    right: 0;
+    background: var(--crema);
+    padding: 0 8px;
+    font-size: 18px;
+  }
+
+  /* News cards */
+  .news-card {
+    background: transparent;
+    padding: 18px 6px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: padding 0.2s ease;
+  }
+  .news-card:last-child { border-bottom: none; }
+  .news-card:active { padding-left: 12px; }
+
+  .news-num {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--burnt);
+    min-width: 26px;
+    padding-top: 2px;
+  }
+  .news-content { flex: 1; }
+  .news-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .news-source { color: var(--burnt); font-weight: 600; }
+  .news-time { color: var(--grounds); }
+  .news-time::before { content: '· '; }
+  .news-headline {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--espresso);
+    letter-spacing: -0.2px;
+  }
+
+  /* ===== DAILY RECAP CARD ===== */
+  .recap-section {
+    margin: 32px 16px 24px;
+    background: var(--espresso);
+    border-radius: 20px;
+    padding: 24px 20px;
+    color: var(--crema);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 0 #1a0e08;
+  }
+  .recap-section::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: -60px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(201,148,61,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .recap-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .recap-time-badge {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--espresso);
+    background: var(--crema-gold);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+  .recap-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--latte);
+  }
+
+  .recap-title {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .recap-subtitle {
+    font-size: 13px;
+    color: var(--latte);
+    line-height: 1.5;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .recap-preview {
+    background: rgba(247,239,224,0.05);
+    border: 1px dashed rgba(217,188,145,0.3);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--latte);
+    position: relative;
+  }
+  .recap-preview .preview-label {
+    color: var(--crema-gold);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .recap-preview ul {
+    list-style: none;
+    padding: 0;
+  }
+  .recap-preview li {
+    display: flex;
+    gap: 8px;
+    padding: 3px 0;
+  }
+  .recap-preview li::before {
+    content: '→';
+    color: var(--crema-gold);
+  }
+
+  .recap-cta {
+    width: 100%;
+    background: var(--crema-gold);
+    color: var(--espresso);
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .recap-cta:active {
+    transform: scale(0.98);
+  }
+  .recap-cta .arrow {
+    display: inline-block;
+    margin-left: 6px;
+    transition: transform 0.2s ease;
+  }
+  .recap-cta:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* ===== AI IQ CARD ===== */
+  .iq-card {
+    background: var(--milk);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 0 var(--line);
+  }
+  .iq-card::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(201,148,61,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .iq-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .iq-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--grounds);
+    font-weight: 600;
+  }
+  .iq-rank {
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--burnt);
+    font-weight: 700;
+  }
+
+  .iq-score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 2px;
+    position: relative;
+  }
+  .iq-score {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 36px;
+    line-height: 0.9;
+    color: var(--espresso);
+    letter-spacing: -1.5px;
+  }
+  .iq-score-suffix {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--burnt);
+    font-weight: 500;
+  }
+  .iq-delta {
+    margin-left: auto;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #2E6E5C;
+    background: rgba(46,110,92,0.1);
+    padding: 3px 7px;
+    border-radius: 100px;
+  }
+
+  .iq-tagline {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: 11.5px;
+    color: var(--espresso-soft);
+    margin-bottom: 12px;
+    line-height: 1.35;
+    position: relative;
+  }
+  .iq-tagline strong {
+    color: var(--burnt);
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  /* Slider track */
+  .iq-track {
+    position: relative;
+    height: 8px;
+    background: var(--crema);
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+    overflow: visible;
+  }
+  .iq-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--latte), var(--crema-gold), var(--burnt));
+    transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    width: 0%;
+    position: relative;
+  }
+  .iq-bean {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    width: 16px;
+    height: 21px;
+    background: var(--crema-gold);
+    border: 1.5px solid var(--espresso);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transition: left 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 3;
+    left: 0%;
+    box-shadow: 0 2px 6px rgba(43,24,16,0.3);
+  }
+  .iq-bean::after {
+    content: '';
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    width: 1.5px;
+    height: 50%;
+    background: var(--espresso);
+    transform: translateX(-50%);
+    border-radius: 1px;
+  }
+  /* Marker ticks on track */
+  .iq-marker {
+    position: absolute;
+    top: -3px;
+    width: 1.5px;
+    height: 12px;
+    background: var(--grounds);
+    opacity: 0.4;
+  }
+  .iq-marker.m1 { left: 30%; }
+  .iq-marker.m2 { left: 60%; }
+  .iq-marker.m3 { left: 90%; }
+
+  .iq-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--grounds);
+  }
+  .iq-labels span:nth-child(2) { color: var(--burnt); font-weight: 700; }
+
+  /* ===== DIFFICULTY BADGE on cards ===== */
+  .difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--grounds);
+    font-weight: 600;
+  }
+  .difficulty-beans {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .diff-bean {
+    width: 8px;
+    height: 10px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: var(--line);
+    transform: rotate(-15deg);
+  }
+  .diff-bean.on { background: var(--burnt); }
+
+  .card-bottom-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    margin-bottom: -2px;
+  }
+  .card-bottom-meta .points {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--burnt);
+    font-weight: 700;
+  }
+  .card-bottom-meta .points::before {
+    content: '+ ';
+  }
+
+  /* ===== KNOWLEDGE REPORT ===== */
+  .report-section {
+    margin: 32px 16px 12px;
+    background: var(--espresso);
+    border-radius: 20px;
+    padding: 24px 22px;
+    color: var(--crema);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 0 #1a0e08;
+  }
+  .report-section::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(201,148,61,0.18), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .report-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .report-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--crema-gold);
+    color: var(--espresso);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+  }
+  .report-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--latte);
+  }
+
+  .report-title {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .report-title em {
+    color: var(--crema-gold);
+    font-style: normal;
+    font-weight: 700;
+  }
+  .report-subtitle {
+    font-size: 13px;
+    color: var(--latte);
+    line-height: 1.55;
+    margin-bottom: 22px;
+    position: relative;
+  }
+
+  /* Comparison bars */
+  .compare-grid {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    position: relative;
+    height: 130px;
+  }
+  .compare-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 10px 10px 0 0;
+    position: relative;
+    transition: height 1s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .bar.them {
+    background: linear-gradient(180deg, rgba(217,188,145,0.3), rgba(217,188,145,0.15));
+    border: 1px solid rgba(217,188,145,0.3);
+    height: 30%;
+  }
+  .bar.you {
+    background: linear-gradient(180deg, var(--crema-gold), var(--burnt));
+    height: 78%;
+    box-shadow: 0 -4px 16px rgba(201,148,61,0.4);
+  }
+  .bar-value {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--crema);
+  }
+  .bar.you .bar-value { color: var(--crema-gold); }
+  .compare-col .col-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--latte);
+    margin-top: 4px;
+  }
+  .compare-col.you-col .col-label { color: var(--crema-gold); font-weight: 700; }
+
+  .report-insights {
+    background: rgba(247,239,224,0.05);
+    border: 1px dashed rgba(217,188,145,0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .report-insights ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .report-insights li {
+    display: flex;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 12.5px;
+    color: var(--crema);
+    line-height: 1.5;
+  }
+  .report-insights li::before {
+    content: '☕';
+    flex-shrink: 0;
+    font-size: 10px;
+    padding-top: 3px;
+  }
+  .report-insights li strong {
+    color: var(--crema-gold);
+    font-weight: 700;
+  }
+
+  /* ===== SCREEN SWITCHING ===== */
+  .screen { display: none; }
+  .screen.active { display: block; animation: screenIn 0.35s cubic-bezier(0.25,1,0.5,1); }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Generic screen header */
+  .screen-header {
+    padding: 12px 24px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .screen-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--burnt);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .screen-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 46px;
+    line-height: 0.95;
+    letter-spacing: -1.8px;
+    color: var(--espresso);
+  }
+  .screen-title em { font-style: italic; color: var(--burnt); font-weight: 400; }
+  .screen-sub {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--espresso-soft);
+    line-height: 1.5;
+  }
+
+  /* ===== ARCHIVE ===== */
+  .archive-month {
+    padding: 24px 24px 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grounds);
+    font-weight: 700;
+  }
+  .archive-list { padding: 0 16px 100px; }
+  .archive-item {
+    background: var(--milk);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .archive-item:active {
+    transform: scale(0.98);
+    box-shadow: 0 4px 12px rgba(43,24,16,0.1);
+  }
+  .archive-item.today-marker {
+    background: var(--espresso);
+    border-color: var(--espresso);
+  }
+  .archive-item.today-marker .arch-date,
+  .archive-item.today-marker .arch-title { color: var(--crema); }
+  .archive-item.today-marker .arch-day { color: var(--crema-gold); }
+  .archive-item.today-marker .arch-meta { color: var(--latte); }
+  .archive-item.today-marker .arch-chev { background: var(--crema-gold); color: var(--espresso); }
+
+  .arch-date-block {
+    text-align: center;
+    min-width: 48px;
+    flex-shrink: 0;
+  }
+  .arch-day {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--burnt);
+    font-weight: 700;
+  }
+  .arch-date {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--espresso);
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .arch-body { flex: 1; min-width: 0; }
+  .arch-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--espresso);
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+  .arch-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--grounds);
+  }
+  .arch-chev {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--espresso);
+    color: var(--crema);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ===== SAVED ===== */
+  .saved-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px 8px;
+  }
+  .saved-tab {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--espresso-soft);
+    padding: 10px;
+    border-radius: 100px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .saved-tab.active {
+    background: var(--espresso);
+    color: var(--crema);
+    border-color: var(--espresso);
+  }
+
+  .saved-content { padding: 12px 16px 100px; }
+
+  .saved-tip {
+    background: var(--milk);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .saved-tip:active { transform: scale(0.98); }
+  .saved-tip .bookmark {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    color: var(--burnt);
+    font-size: 16px;
+  }
+  .saved-tip-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .saved-tip-tool { color: var(--burnt); font-weight: 700; }
+  .saved-tip-date { color: var(--grounds); }
+  .saved-tip-date::before { content: '· '; }
+  .saved-tip-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--espresso);
+    padding-right: 30px;
+  }
+
+  .saved-prompt {
+    background: var(--espresso);
+    color: var(--crema);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .saved-prompt::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--crema-gold);
+  }
+  .saved-prompt-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .saved-prompt-tool {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--crema-gold);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .saved-prompt-copy {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--latte);
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(247,239,224,0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  .saved-prompt-copy:hover { background: var(--crema-gold); color: var(--espresso); }
+  .saved-prompt-copy.copied { background: #2E6E5C; color: var(--crema); }
+  .saved-prompt-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--crema);
+    font-style: italic;
+  }
+
+  /* ===== ME ===== */
+  .me-profile {
+    margin: 20px 24px 0;
+    background: var(--espresso);
+    border-radius: 20px;
+    padding: 24px 22px;
+    color: var(--crema);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 0 #1a0e08;
+  }
+  .me-profile::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    background: radial-gradient(circle, rgba(201,148,61,0.2), transparent 70%);
+    border-radius: 50%;
+  }
+  .me-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    margin-bottom: 18px;
+  }
+  .me-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--crema-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--espresso);
+    flex-shrink: 0;
+  }
+  .me-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.4px;
+    line-height: 1;
+  }
+  .me-since {
+    margin-top: 5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--latte);
+  }
+  .me-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    position: relative;
+  }
+  .me-stat {
+    background: rgba(247,239,224,0.06);
+    border: 1px dashed rgba(217,188,145,0.3);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .me-stat-num {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--crema-gold);
+    line-height: 1;
+  }
+  .me-stat-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--latte);
+    margin-top: 4px;
+  }
+
+  /* Settings groups */
+  .settings-group {
+    margin: 28px 24px 0;
+  }
+  .settings-group-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grounds);
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .settings-card {
+    background: var(--milk);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .settings-row {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row:active { background: var(--crema); }
+  .settings-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--espresso);
+  }
+  .settings-value {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: var(--burnt);
+    font-weight: 600;
+  }
+  .settings-value::after {
+    content: ' ›';
+    color: var(--grounds);
+    font-weight: 400;
+  }
+
+  /* Toggle switch */
+  .toggle {
+    width: 44px;
+    height: 26px;
+    background: var(--line);
+    border-radius: 100px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .toggle.on { background: var(--burnt); }
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* Content focus chips */
+  .focus-chips {
+    padding: 12px 16px 14px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .focus-chip {
+    padding: 6px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--espresso-soft);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .focus-chip.on {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--crema);
+  }
+
+  .me-footer {
+    text-align: center;
+    padding: 24px 24px 110px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--grounds);
+  }
+
+  /* Footer */
+  footer { padding: 24px 24px 110px; text-align: center; }
+  .footer-mark {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--espresso-soft);
+  }
+  .footer-sub {
+    margin-top: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: var(--grounds);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .footer-bean { margin-top: 12px; font-size: 12px; opacity: 0.4; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 414px;
+    background: rgba(43, 24, 16, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 12px 24px 26px;
+    display: flex;
+    justify-content: space-around;
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--latte);
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+  }
+  .nav-item.active { color: var(--crema-gold); opacity: 1; }
+  .nav-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card, .news-card { animation: fadeUp 0.5s ease backwards; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.3s; }
+  .card:nth-child(7) { animation-delay: 0.35s; }
+  .card:nth-child(8) { animation-delay: 0.4s; }
+  .card:nth-child(9) { animation-delay: 0.45s; }
+  .card:nth-child(10) { animation-delay: 0.5s; }
+  .news-card:nth-child(1) { animation-delay: 0.05s; }
+  .news-card:nth-child(2) { animation-delay: 0.1s; }
+  .news-card:nth-child(3) { animation-delay: 0.15s; }
+  .news-card:nth-child(4) { animation-delay: 0.2s; }
+  .news-card:nth-child(5) { animation-delay: 0.25s; }
+
+  @keyframes steam {
+    0% { transform: translateY(0) scaleX(1); opacity: 0.6; }
+    50% { transform: translateY(-8px) scaleX(1.1); opacity: 0.3; }
+    100% { transform: translateY(-16px) scaleX(0.9); opacity: 0; }
+  }
+  .steam-line {
+    animation: steam 3s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  .steam-line.s2 { animation-delay: 0.5s; }
+  .steam-line.s3 { animation-delay: 1s; }
+  /* ============ FONT SYSTEM ============ */
+  /* Inter is the default for body and almost everything */
+  body, .status-bar, .recap-cta, .settings-label,
+  .brand-name, .brand-tag, .streak-number, .streak-tagline,
+  .card-num, .card-title, .news-num, .news-headline,
+  .recap-title, .iq-score, .iq-score-suffix, .iq-tagline,
+  .bar-value, .footer-mark, .arch-date, .arch-title,
+  .saved-tip-title, .me-name, .me-avatar, .me-stat-num,
+  .for-you-body, .report-icon, .card-body,
+  .date-stamp, .live-dot, .stats-row, .streak-label,
+  .section-count, .card-tool, .card-prompt, .limited-badge,
+  .picked-chip, .card-link, .news-meta, .footer-sub,
+  .recap-time-badge, .recap-label, .recap-preview, .preview-label,
+  .iq-label, .iq-rank, .iq-delta, .iq-labels, .difficulty,
+  .points, .nav-item, .for-you-label, .report-label,
+  .report-insights, .screen-eyebrow, .archive-month, .arch-day,
+  .arch-meta, .saved-tab, .saved-tip-meta, .saved-tip-tool,
+  .saved-tip-date, .saved-prompt-tool, .saved-prompt-copy,
+  .saved-prompt-text, .me-since, .me-stat-label,
+  .settings-group-title, .settings-value, .me-footer,
+  .focus-chip, .timer {
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* SERIF ACCENT — only masthead and section titles */
+  .masthead, .section-title, .screen-title, .report-title {
+    font-family: 'Fraunces', serif;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="status-bar">
+    <span>9:00</span>
+    <span class="icons">📶 📡 🔋</span>
+  </div>
+
+  <!-- ============ SCREEN: TODAY ============ -->
+  <section id="screen-today" class="screen active">
+
+  <header>
+    <!-- Brand -->
+    <div class="brand-row">
+      <svg class="logo" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="30" cy="50" rx="22" ry="3" fill="#2B1810"/>
+        <path d="M11 25 L13 47 Q13 50 16 50 L44 50 Q47 50 47 47 L49 25 Z" fill="#FBF7EE" stroke="#2B1810" stroke-width="2"/>
+        <path d="M47 30 Q56 30 56 37 Q56 44 47 44" fill="none" stroke="#2B1810" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="30" cy="26" rx="18" ry="3" fill="#C9943D"/>
+        <text x="30" y="30" font-family="Inter, sans-serif" font-size="9" font-weight="900" fill="#2B1810" text-anchor="middle" font-style="italic">AI</text>
+        <path class="steam-line" d="M22 18 Q24 13 22 8 Q20 3 22 -2" stroke="#8B6B4F" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+        <path class="steam-line s2" d="M30 18 Q32 13 30 8 Q28 3 30 -2" stroke="#8B6B4F" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+        <path class="steam-line s3" d="M38 18 Q40 13 38 8 Q36 3 38 -2" stroke="#8B6B4F" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">AI <em>Espresso</em></div>
+        <div class="brand-tag">Daily · Bold · Black · No Filter</div>
+      </div>
+    </div>
+
+    <!-- ===== STREAK CARD (Feature 1) ===== -->
+    <div class="streak-card" onclick="alert('Day 12 brewing strong! ☕ Keep it going.')">
+      <div class="streak-number">12</div>
+      <div class="streak-info">
+        <div class="streak-label">Day Espresso Streak</div>
+        <div class="streak-tagline">Don't break the brew.</div>
+        <div class="streak-week">
+          <div class="bean filled"></div>
+          <div class="bean filled"></div>
+          <div class="bean filled"></div>
+          <div class="bean filled"></div>
+          <div class="bean filled"></div>
+          <div class="bean filled"></div>
+          <div class="bean today"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AI IQ CARD (Feature: Knowledge Progress) ===== -->
+    <div class="iq-card">
+      <div class="iq-header">
+        <span class="iq-label">Your AI IQ</span>
+        <span class="iq-rank">TOP 12% · RISING</span>
+      </div>
+      <div class="iq-score-row">
+        <span class="iq-score" id="iqScore">68</span>
+        <span class="iq-score-suffix">/100</span>
+        <span class="iq-delta" id="iqDelta">+8 this week</span>
+      </div>
+      <p class="iq-tagline">You're <strong>2.3× sharper</strong> than the average AI user. Read 2 more shots to reach <strong>Power User</strong>.</p>
+
+      <div class="iq-track">
+        <div class="iq-marker m1"></div>
+        <div class="iq-marker m2"></div>
+        <div class="iq-marker m3"></div>
+        <div class="iq-fill" id="iqFill"></div>
+        <div class="iq-bean" id="iqBean"></div>
+      </div>
+      <div class="iq-labels">
+        <span>Beginner</span>
+        <span>You</span>
+        <span>Power User</span>
+      </div>
+    </div>
+
+    <div class="date-row">
+      <span class="date-stamp">Tue · May 19 · 2026</span>
+      <span class="live-dot">Freshly Pulled</span>
+    </div>
+
+    <h1 class="masthead">Your daily<br><em>shot</em> of AI.</h1>
+    <p class="tagline">Ten tips. Five sips of news. Stay sharp on Claude, ChatGPT &amp; Copilot. Served hot at 9 AM.</p>
+
+    <div class="stats-row">
+      <span><strong>10</strong> Shots</span>
+      <span><strong>5</strong> Sips</span>
+      <span><strong>4 min</strong> read</span>
+    </div>
+  </header>
+
+  <!-- ===== PERSONALIZATION BANNER (Feature 3) ===== -->
+  <div class="for-you-banner">
+    <div class="for-you-icon">☕</div>
+    <div class="for-you-text">
+      <div class="for-you-label">Your Blend Today</div>
+      <div class="for-you-body">Brewed for <strong>Claude lovers</strong>. We've front-loaded the Claude shots based on your taps.</div>
+    </div>
+  </div>
+
+  <!-- Tips Section -->
+  <div class="section-header">
+    <h2 class="section-title">Today's Shots</h2>
+    <span class="section-count">01 — 10</span>
+  </div>
+
+  <div class="feed">
+
+    <!-- Shot 1: LIMITED POUR (Feature 2) -->
+    <div class="card limited" onclick="openLink('https://medium.com/the-pythonworld/10-claude-tips-and-tricks-that-will-change-how-you-work-with-ai-9de782c5c083')">
+      <div class="limited-badge">
+        Limited Pour · Expires in <span class="timer" id="timer1">3h 42m</span>
+      </div>
+      <div class="card-top">
+        <span class="card-num">01</span>
+        <span class="card-tool claude">Claude</span>
+      </div>
+      <span class="picked-chip">☕ Picked for you</span>
+      <h3 class="card-title">Give Claude a role before asking anything</h3>
+      <p class="card-body">Telling Claude "you are a senior financial advisor with 15 years of experience" before your question changes everything. The role filters how it answers.</p>
+      <div class="card-prompt">"You are a senior CFO. Explain burn rate to a first-time founder."</div>
+      <div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span>
+            <span class="diff-bean"></span>
+            <span class="diff-bean"></span>
+          </span>
+          Easy
+        </span>
+        <span class="points">2 AI IQ</span>
+      </div>
+      <div class="card-link">
+        <span>medium.com/the-pythonworld</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 2 -->
+    <div class="card" onclick="openLink('https://www.toolstackhub.in/blog/claude-hacks-improve-ai-results')">
+      <div class="card-top">
+        <span class="card-num">02</span>
+        <span class="card-tool claude">Claude</span>
+      </div>
+      <span class="picked-chip">☕ Picked for you</span>
+      <h3 class="card-title">Type "/human" to kill the robot voice</h3>
+      <p class="card-body">Adding /human to your prompt tells Claude to drop the assistant tone and write like a real, experienced person. No more "Certainly!" and corporate hedging.</p>
+      <div class="card-prompt">"/human — explain why my email sounds off"</div><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean"></span><span class="diff-bean"></span>
+          </span>
+          Easy
+        </span>
+        <span class="points">2 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>toolstackhub.in</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 3: LIMITED POUR -->
+    <div class="card limited" onclick="openLink('https://medium.com/the-pythonworld/10-claude-tips-and-tricks-that-will-change-how-you-work-with-ai-9de782c5c083')">
+      <div class="limited-badge">
+        Limited Pour · Expires in <span class="timer" id="timer2">6h 18m</span>
+      </div>
+      <div class="card-top">
+        <span class="card-num">03</span>
+        <span class="card-tool claude">Claude</span>
+      </div>
+      <h3 class="card-title">Show examples instead of explaining</h3>
+      <p class="card-body">Paste 2-3 examples of writing you love, then say "write more like this." Claude picks up on rhythm, tone, and style better than any written instruction.</p><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean on"></span><span class="diff-bean"></span>
+          </span>
+          Medium
+        </span>
+        <span class="points">4 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>medium.com/the-pythonworld</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 4 -->
+    <div class="card" onclick="openLink('https://kendratech.substack.com/p/my-microsoft-copilot-tips-and-tricks')">
+      <div class="card-top">
+        <span class="card-num">04</span>
+        <span class="card-tool copilot">Copilot</span>
+      </div>
+      <h3 class="card-title">Find meeting slots without leaving your inbox</h3>
+      <p class="card-body">Open any email in Outlook, click Copilot, and ask it to search your calendar. It'll suggest open times instantly — no calendar switching.</p>
+      <div class="card-prompt">"Find 5 free 1-hour slots in my calendar next week"</div><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean"></span><span class="diff-bean"></span>
+          </span>
+          Easy
+        </span>
+        <span class="points">2 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>kendratech.substack.com</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 5 -->
+    <div class="card" onclick="openLink('https://kendratech.substack.com/p/my-microsoft-copilot-tips-and-tricks')">
+      <div class="card-top">
+        <span class="card-num">05</span>
+        <span class="card-tool copilot">Copilot</span>
+      </div>
+      <h3 class="card-title">Use Copilot Vision to share your screen</h3>
+      <p class="card-body">Click the glasses icon in the Copilot desktop app — it can now see your screen and talk you through whatever's on it. Like a helpdesk that lives on your computer.</p><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean on"></span><span class="diff-bean"></span>
+          </span>
+          Medium
+        </span>
+        <span class="points">4 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>kendratech.substack.com</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 6 -->
+    <div class="card" onclick="openLink('https://its.uiowa.edu/news/2026/01/personalization-improving-copilot-and-chatgpts-starting-point')">
+      <div class="card-top">
+        <span class="card-num">06</span>
+        <span class="card-tool chatgpt">ChatGPT</span>
+      </div>
+      <h3 class="card-title">Set custom instructions so you never repeat yourself</h3>
+      <p class="card-body">Tell ChatGPT once who you are, your tone preference, and your audience. It remembers for every conversation after that — no more re-explaining.</p><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean"></span><span class="diff-bean"></span>
+          </span>
+          Easy
+        </span>
+        <span class="points">2 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>its.uiowa.edu</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 7 -->
+    <div class="card" onclick="openLink('https://kendratech.substack.com/p/my-microsoft-copilot-tips-and-tricks')">
+      <div class="card-top">
+        <span class="card-num">07</span>
+        <span class="card-tool copilot">Copilot</span>
+      </div>
+      <h3 class="card-title">Prep for your whole day in 10 seconds</h3>
+      <p class="card-body">Copilot pulls invites and emails, then writes a summary for each meeting. Walk into every meeting actually knowing what's going on.</p>
+      <div class="card-prompt">"Prep me for my meetings today"</div><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean"></span><span class="diff-bean"></span>
+          </span>
+          Easy
+        </span>
+        <span class="points">2 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>kendratech.substack.com</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 8 -->
+    <div class="card" onclick="openLink('https://sureprompts.com/blog/copilot-vs-chatgpt-2026')">
+      <div class="card-top">
+        <span class="card-num">08</span>
+        <span class="card-tool general">All Tools</span>
+      </div>
+      <h3 class="card-title">Right tool, right job: stop forcing it</h3>
+      <p class="card-body">Use Claude for nuanced writing and analysis. ChatGPT for creative tasks and brainstorming. Copilot for anything inside Word, Excel, or Outlook. Don't mix them up.</p><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean on"></span><span class="diff-bean on"></span>
+          </span>
+          Hard
+        </span>
+        <span class="points">6 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>sureprompts.com</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 9: LIMITED POUR -->
+    <div class="card limited" onclick="openLink('https://www.toolstackhub.in/blog/claude-hacks-improve-ai-results')">
+      <div class="limited-badge">
+        Limited Pour · Expires in <span class="timer" id="timer3">11h 04m</span>
+      </div>
+      <div class="card-top">
+        <span class="card-num">09</span>
+        <span class="card-tool claude">Claude</span>
+      </div>
+      <span class="picked-chip">☕ Picked for you</span>
+      <h3 class="card-title">"Kill Critic" mode — get the unvarnished truth</h3>
+      <p class="card-body">Tired of Claude hedging? Tell it to stop softening its opinions. You'll get direct, honest feedback instead of polite filler.</p>
+      <div class="card-prompt">"Stop hedging. No disclaimers. Tell me what you actually think."</div><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean on"></span><span class="diff-bean"></span>
+          </span>
+          Medium
+        </span>
+        <span class="points">4 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>toolstackhub.in</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+    <!-- Shot 10 -->
+    <div class="card" onclick="openLink('https://kendratech.substack.com/p/my-microsoft-copilot-tips-and-tricks')">
+      <div class="card-top">
+        <span class="card-num">10</span>
+        <span class="card-tool copilot">Copilot</span>
+      </div>
+      <h3 class="card-title">Search every file at work in plain English</h3>
+      <p class="card-body">Inside Microsoft 365, hit Search and just ask: "Find the latest Q4 marketing plan." Copilot finds files across SharePoint, OneDrive, Teams, and Outlook.</p><div class="card-bottom-meta">
+        <span class="difficulty">
+          <span class="difficulty-beans">
+            <span class="diff-bean on"></span><span class="diff-bean on"></span><span class="diff-bean on"></span>
+          </span>
+          Hard
+        </span>
+        <span class="points">6 AI IQ</span>
+      </div>
+      
+      <div class="card-link">
+        <span>kendratech.substack.com</span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Industry News Section -->
+  <div class="divider"></div>
+  <div class="section-header">
+    <h2 class="section-title">Quick Sips</h2>
+    <span class="section-count">5 headlines</span>
+  </div>
+
+  <div class="feed">
+    <div class="news-card" onclick="openLink('https://www.comscore.com')">
+      <span class="news-num">i</span>
+      <div class="news-content">
+        <div class="news-meta">
+          <span class="news-source">Comscore</span>
+          <span class="news-time">2h ago</span>
+        </div>
+        <h4 class="news-headline">Claude is the fastest-growing AI chatbot — up 130% month over month</h4>
+      </div>
+    </div>
+
+    <div class="news-card" onclick="openLink('https://corsicatech.com/blog/microsoft-copilot-vs-chatgpt/')">
+      <span class="news-num">ii</span>
+      <div class="news-content">
+        <div class="news-meta">
+          <span class="news-source">Microsoft</span>
+          <span class="news-time">6h ago</span>
+        </div>
+        <h4 class="news-headline">Copilot now uses Claude alongside GPT — multi-model AI is here</h4>
+      </div>
+    </div>
+
+    <div class="news-card" onclick="openLink('https://openai.com')">
+      <span class="news-num">iii</span>
+      <div class="news-content">
+        <div class="news-meta">
+          <span class="news-source">OpenAI</span>
+          <span class="news-time">12h ago</span>
+        </div>
+        <h4 class="news-headline">ChatGPT Workspace Agents launch — your AI can now do multi-step tasks</h4>
+      </div>
+    </div>
+
+    <div class="news-card" onclick="openLink('https://www.anthropic.com')">
+      <span class="news-num">iv</span>
+      <div class="news-content">
+        <div class="news-meta">
+          <span class="news-source">Anthropic</span>
+          <span class="news-time">18h ago</span>
+        </div>
+        <h4 class="news-headline">Anthropic reveals 'dreaming' — AI agents that improve themselves overnight</h4>
+      </div>
+    </div>
+
+    <div class="news-card" onclick="openLink('https://blog.google')">
+      <span class="news-num">v</span>
+      <div class="news-content">
+        <div class="news-meta">
+          <span class="news-source">Google</span>
+          <span class="news-time">22h ago</span>
+        </div>
+        <h4 class="news-headline">Gemini is now baked into Chrome — AI in the browser, whether you asked or not</h4>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KNOWLEDGE REPORT (Feature: You vs General Public) ===== -->
+  <div class="report-section">
+    <div class="report-header">
+      <div class="report-icon">i</div>
+      <span class="report-label">Knowledge Report · This Week</span>
+    </div>
+    <h3 class="report-title">You're <em>2.3×</em> sharper than the average AI user.</h3>
+    <p class="report-subtitle">Most people use ChatGPT for basic emails. You're already running multi-tool workflows and advanced prompting techniques.</p>
+
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="bar them">
+          <span class="bar-value">30</span>
+        </div>
+        <span class="col-label">General Public</span>
+      </div>
+      <div class="compare-col you-col">
+        <div class="bar you">
+          <span class="bar-value">68</span>
+        </div>
+        <span class="col-label">You</span>
+      </div>
+      <div class="compare-col">
+        <div class="bar them" style="height: 90%; background: linear-gradient(180deg, rgba(217,188,145,0.4), rgba(217,188,145,0.2));">
+          <span class="bar-value">90</span>
+        </div>
+        <span class="col-label">Power User</span>
+      </div>
+    </div>
+
+    <div class="report-insights">
+      <ul>
+        <li>You've mastered <strong>role-based prompting</strong> — top 15% of users</li>
+        <li>This week you learned <strong>Copilot automations</strong> — top 22%</li>
+        <li>Read 2 more shots to unlock <strong>Power User</strong> tier</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <p class="footer-mark">— cup empty —</p>
+    <p class="footer-sub">Next pour · Wed 9:00 AM</p>
+    <p class="footer-bean">☕ ☕ ☕</p>
+  </footer>
+
+  </section>
+  <!-- ============ END SCREEN: TODAY ============ -->
+
+  <!-- ============ SCREEN: ARCHIVE ============ -->
+  <section id="screen-archive" class="screen">
+    <div class="screen-header">
+      <div class="screen-eyebrow">The Archive</div>
+      <h1 class="screen-title">Every cup,<br><em>ever poured.</em></h1>
+      <p class="screen-sub">Tap any day to revisit that morning's brew. 47 briefs poured so far.</p>
+    </div>
+
+    <div class="archive-month">May 2026</div>
+    <div class="archive-list">
+      <div class="archive-item today-marker" onclick="switchScreen('today')">
+        <div class="arch-date-block">
+          <div class="arch-day">Tue</div>
+          <div class="arch-date">19</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Today's brew — Claude role-prompting, Copilot Vision + 8 more</div>
+          <div class="arch-meta">Freshly Pulled · 10 Shots · 5 Sips</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Yesterday\'s brief — opening past brief view (coming soon)')">
+        <div class="arch-date-block">
+          <div class="arch-day">Mon</div>
+          <div class="arch-date">18</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">ChatGPT memory tricks + Microsoft 365 Copilot Wave 3 launch</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 7 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Sun</div>
+          <div class="arch-date">17</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Weekend deep dive — building your first Custom GPT</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 10 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Sat</div>
+          <div class="arch-date">16</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Voice prompting with Claude + Anthropic dreaming announcement</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 6 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Fri</div>
+          <div class="arch-date">15</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Excel formulas with Copilot + Gemini lands in Chrome</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 9 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Thu</div>
+          <div class="arch-date">14</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Multi-tool workflows — when to use which AI</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 8 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Wed</div>
+          <div class="arch-date">13</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Claude artifacts for non-coders + Sora video tips</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 10 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+    </div>
+
+    <div class="archive-month">April 2026</div>
+    <div class="archive-list">
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Wed</div>
+          <div class="arch-date">30</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">End-of-month recap — your best 10 prompts</div>
+          <div class="arch-meta">Special edition · 12 Shots</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+
+      <div class="archive-item" onclick="alert('☕ Past brief')">
+        <div class="arch-date-block">
+          <div class="arch-day">Tue</div>
+          <div class="arch-date">29</div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-title">Grok 4.20 launch + Claude Operon agent walkthrough</div>
+          <div class="arch-meta">10 Shots · 5 Sips · 6 read</div>
+        </div>
+        <div class="arch-chev">→</div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ END SCREEN: ARCHIVE ============ -->
+
+  <!-- ============ SCREEN: SAVED ============ -->
+  <section id="screen-saved" class="screen">
+    <div class="screen-header">
+      <div class="screen-eyebrow">Your Library</div>
+      <h1 class="screen-title">Saved for<br><em>later sips.</em></h1>
+      <p class="screen-sub">5 tips bookmarked · 4 prompts ready to copy.</p>
+    </div>
+
+    <div class="saved-tabs">
+      <button class="saved-tab active" onclick="switchSavedTab(this, 'tips')">Tips · 5</button>
+      <button class="saved-tab" onclick="switchSavedTab(this, 'prompts')">Prompts · 4</button>
+    </div>
+
+    <!-- Saved Tips -->
+    <div class="saved-content" id="saved-tips">
+      <div class="saved-tip" onclick="openLink('https://medium.com/the-pythonworld/10-claude-tips-and-tricks-that-will-change-how-you-work-with-ai-9de782c5c083')">
+        <div class="bookmark">★</div>
+        <div class="saved-tip-meta">
+          <span class="saved-tip-tool">Claude</span>
+          <span class="saved-tip-date">Saved May 19</span>
+        </div>
+        <h3 class="saved-tip-title">Give Claude a role before asking anything</h3>
+      </div>
+
+      <div class="saved-tip" onclick="openLink('https://kendratech.substack.com/p/my-microsoft-copilot-tips-and-tricks')">
+        <div class="bookmark">★</div>
+        <div class="saved-tip-meta">
+          <span class="saved-tip-tool">Copilot</span>
+          <span class="saved-tip-date">Saved May 18</span>
+        </div>
+        <h3 class="saved-tip-title">Use Copilot Vision to share your screen and get help</h3>
+      </div>
+
+      <div class="saved-tip" onclick="openLink('https://its.uiowa.edu/news/2026/01/personalization-improving-copilot-and-chatgpts-starting-point')">
+        <div class="bookmark">★</div>
+        <div class="saved-tip-meta">
+          <span class="saved-tip-tool">ChatGPT</span>
+          <span class="saved-tip-date">Saved May 18</span>
+        </div>
+        <h3 class="saved-tip-title">Set custom instructions so you never repeat yourself</h3>
+      </div>
+
+      <div class="saved-tip" onclick="openLink('https://www.toolstackhub.in/blog/claude-hacks-improve-ai-results')">
+        <div class="bookmark">★</div>
+        <div class="saved-tip-meta">
+          <span class="saved-tip-tool">Claude</span>
+          <span class="saved-tip-date">Saved May 16</span>
+        </div>
+        <h3 class="saved-tip-title">"Kill Critic" mode — get the unvarnished truth</h3>
+      </div>
+
+      <div class="saved-tip" onclick="openLink('https://kendratech.substack.com/p/my-microsoft-copilot-tips-and-tricks')">
+        <div class="bookmark">★</div>
+        <div class="saved-tip-meta">
+          <span class="saved-tip-tool">Copilot</span>
+          <span class="saved-tip-date">Saved May 14</span>
+        </div>
+        <h3 class="saved-tip-title">Search every file at work in plain English</h3>
+      </div>
+    </div>
+
+    <!-- Saved Prompts -->
+    <div class="saved-content" id="saved-prompts" style="display:none;">
+      <div class="saved-prompt">
+        <div class="saved-prompt-meta">
+          <span class="saved-prompt-tool">Claude · Role Prompt</span>
+          <span class="saved-prompt-copy" onclick="copyPrompt(this, 'You are a senior CFO. Explain burn rate to a first-time founder.')">Copy</span>
+        </div>
+        <div class="saved-prompt-text">"You are a senior CFO. Explain burn rate to a first-time founder."</div>
+      </div>
+
+      <div class="saved-prompt">
+        <div class="saved-prompt-meta">
+          <span class="saved-prompt-tool">Claude · Human Voice</span>
+          <span class="saved-prompt-copy" onclick="copyPrompt(this, '/human — explain why my email sounds off')">Copy</span>
+        </div>
+        <div class="saved-prompt-text">"/human — explain why my email sounds off"</div>
+      </div>
+
+      <div class="saved-prompt">
+        <div class="saved-prompt-meta">
+          <span class="saved-prompt-tool">Copilot · Calendar</span>
+          <span class="saved-prompt-copy" onclick="copyPrompt(this, 'Find 5 free 1-hour slots in my calendar next week')">Copy</span>
+        </div>
+        <div class="saved-prompt-text">"Find 5 free 1-hour slots in my calendar next week"</div>
+      </div>
+
+      <div class="saved-prompt">
+        <div class="saved-prompt-meta">
+          <span class="saved-prompt-tool">Claude · No Filter</span>
+          <span class="saved-prompt-copy" onclick="copyPrompt(this, 'Stop hedging. No disclaimers. Tell me what you actually think.')">Copy</span>
+        </div>
+        <div class="saved-prompt-text">"Stop hedging. No disclaimers. Tell me what you actually think."</div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ END SCREEN: SAVED ============ -->
+
+  <!-- ============ SCREEN: ME ============ -->
+  <section id="screen-me" class="screen">
+    <div class="screen-header">
+      <div class="screen-eyebrow">Your Profile</div>
+      <h1 class="screen-title">Hey,<br><em>Adrian.</em></h1>
+    </div>
+
+    <div class="me-profile">
+      <div class="me-avatar-row">
+        <div class="me-avatar">A</div>
+        <div>
+          <div class="me-name">Adrian C.</div>
+          <div class="me-since">Member since April 2026</div>
+        </div>
+      </div>
+      <div class="me-stats">
+        <div class="me-stat">
+          <div class="me-stat-num">12</div>
+          <div class="me-stat-label">Day Streak</div>
+        </div>
+        <div class="me-stat">
+          <div class="me-stat-num">68</div>
+          <div class="me-stat-label">AI IQ</div>
+        </div>
+        <div class="me-stat">
+          <div class="me-stat-num">47</div>
+          <div class="me-stat-label">Briefs Read</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preferences -->
+    <div class="settings-group">
+      <div class="settings-group-title">Preferences</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="alert('Time picker (mock)')">
+          <span class="settings-label">Daily delivery time</span>
+          <span class="settings-value">9:00 AM</span>
+        </div>
+        <div class="settings-row" onclick="alert('Difficulty picker (mock)')">
+          <span class="settings-label">Default difficulty</span>
+          <span class="settings-value">Easy → Hard</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Limited Pour reminders</span>
+          <div class="toggle on" onclick="toggleSwitch(this)"></div>
+        </div>
+      </div>
+
+      <!-- Content focus chips -->
+      <div class="settings-card" style="margin-top:10px;">
+        <div class="settings-row" style="padding-bottom:0;border-bottom:none;cursor:default;">
+          <span class="settings-label">Content focus</span>
+        </div>
+        <div class="focus-chips">
+          <button class="focus-chip on" onclick="toggleChip(this)">Claude</button>
+          <button class="focus-chip on" onclick="toggleChip(this)">ChatGPT</button>
+          <button class="focus-chip on" onclick="toggleChip(this)">Copilot</button>
+          <button class="focus-chip" onclick="toggleChip(this)">Gemini</button>
+          <button class="focus-chip" onclick="toggleChip(this)">Perplexity</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="settings-group">
+      <div class="settings-group-title">Notifications</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-label">9 AM daily push</span>
+          <div class="toggle on" onclick="toggleSwitch(this)"></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Streak warnings</span>
+          <div class="toggle on" onclick="toggleSwitch(this)"></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Weekly recap email</span>
+          <div class="toggle" onclick="toggleSwitch(this)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account -->
+    <div class="settings-group">
+      <div class="settings-group-title">Account</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="alert('Email settings')">
+          <span class="settings-label">Email</span>
+          <span class="settings-value">adrian@email.com</span>
+        </div>
+        <div class="settings-row" onclick="alert('Subscription upgrade')">
+          <span class="settings-label">Plan</span>
+          <span class="settings-value">Free · Upgrade</span>
+        </div>
+        <div class="settings-row" onclick="alert('Sign out?')">
+          <span class="settings-label" style="color:var(--burnt);">Sign out</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="settings-group">
+      <div class="settings-group-title">About</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-label">Version</span>
+          <span class="settings-value" style="color:var(--grounds);">1.0.0</span>
+        </div>
+        <div class="settings-row" onclick="alert('Terms')">
+          <span class="settings-label">Terms of Service</span>
+        </div>
+        <div class="settings-row" onclick="alert('Privacy')">
+          <span class="settings-label">Privacy Policy</span>
+        </div>
+        <div class="settings-row" onclick="alert('Send feedback')">
+          <span class="settings-label">Send feedback</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="me-footer">☕ Brewed with care · AI Espresso</p>
+  </section>
+  <!-- ============ END SCREEN: ME ============ -->
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-screen="today" onclick="switchScreen('today', this)">
+      <span class="nav-icon">☕</span>
+      <span>Today</span>
+    </div>
+    <div class="nav-item" data-screen="archive" onclick="switchScreen('archive', this)">
+      <span class="nav-icon">⏱</span>
+      <span>Archive</span>
+    </div>
+    <div class="nav-item" data-screen="saved" onclick="switchScreen('saved', this)">
+      <span class="nav-icon">★</span>
+      <span>Saved</span>
+    </div>
+    <div class="nav-item" data-screen="me" onclick="switchScreen('me', this)">
+      <span class="nav-icon">◐</span>
+      <span>Me</span>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+  // State
+  let aiIQ = 68;
+  const maxIQ = 100;
+  const readShots = new Set();
+
+  // ===== SCREEN SWITCHING =====
+  function switchScreen(name, navEl) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (navEl) {
+      navEl.classList.add('active');
+    } else {
+      // If called from elsewhere, sync nav by data-screen
+      const match = document.querySelector('.nav-item[data-screen="' + name + '"]');
+      if (match) match.classList.add('active');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===== SAVED TABS =====
+  function switchSavedTab(btn, tab) {
+    document.querySelectorAll('.saved-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('saved-tips').style.display = tab === 'tips' ? 'block' : 'none';
+    document.getElementById('saved-prompts').style.display = tab === 'prompts' ? 'block' : 'none';
+  }
+
+  // ===== COPY PROMPT =====
+  function copyPrompt(btn, text) {
+    event.stopPropagation();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(() => {
+      btn.textContent = '✓ Got it';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  }
+
+  // ===== TOGGLES =====
+  function toggleSwitch(el) {
+    el.classList.toggle('on');
+  }
+  function toggleChip(el) {
+    el.classList.toggle('on');
+  }
+
+  function openLink(url) {
+    window.open(url, '_blank');
+  }
+
+  // Animate IQ slider into position
+  function updateIQSlider(animate = true) {
+    const fill = document.getElementById('iqFill');
+    const bean = document.getElementById('iqBean');
+    const score = document.getElementById('iqScore');
+    if (fill && bean && score) {
+      fill.style.width = aiIQ + '%';
+      bean.style.left = aiIQ + '%';
+      score.textContent = aiIQ;
+    }
+  }
+
+  // Read a shot — add IQ points
+  function readShot(cardEl, shotNum, points) {
+    if (readShots.has(shotNum)) {
+      openLink(cardEl.dataset.url);
+      return;
+    }
+    readShots.add(shotNum);
+    aiIQ = Math.min(maxIQ, aiIQ + points);
+    updateIQSlider();
+    // Flash the score
+    const score = document.getElementById('iqScore');
+    score.style.transition = 'transform 0.3s ease, color 0.3s ease';
+    score.style.transform = 'scale(1.15)';
+    score.style.color = '#A0420C';
+    setTimeout(() => {
+      score.style.transform = 'scale(1)';
+      score.style.color = '';
+    }, 400);
+    openLink(cardEl.dataset.url);
+  }
+
+  // Initialize slider after page load
+  window.addEventListener('load', () => {
+    // Start at 0, animate to 68
+    setTimeout(() => {
+      updateIQSlider();
+    }, 300);
+  });
+
+  // Live countdown timers for Limited Pour cards
+  function createCountdown(elementId, totalSeconds) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    let remaining = totalSeconds;
+    function update() {
+      if (remaining <= 0) {
+        el.textContent = 'expired';
+        return;
+      }
+      const h = Math.floor(remaining / 3600);
+      const m = Math.floor((remaining % 3600) / 60);
+      const s = remaining % 60;
+      el.textContent = `${h}h ${m.toString().padStart(2,'0')}m ${s.toString().padStart(2,'0')}s`;
+      remaining--;
+    }
+    update();
+    setInterval(update, 1000);
+  }
+
+  createCountdown('timer1', 3 * 3600 + 42 * 60);
+  createCountdown('timer2', 6 * 3600 + 18 * 60);
+  createCountdown('timer3', 11 * 3600 + 4 * 60);
+</script>
+
+</body>
+</html>
